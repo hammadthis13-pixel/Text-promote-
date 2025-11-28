@@ -1,0 +1,203 @@
+import React, { useState } from 'react';
+import { Play, Copy, Film, Clock, FileText, Check } from 'lucide-react';
+
+export default function App() {
+  const [topic, setTopic] = useState('');
+  const [characterName, setCharacterName] = useState('');
+  const [generatedScript, setGeneratedScript] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [copiedIndex, setCopiedIndex] = useState(null);
+
+  // Logic to create 8 parts based on a topic
+  const generateScript = () => {
+    if (!topic) return;
+    setLoading(true);
+
+    const char = characterName ? characterName : "main kirdaar";
+    const subject = topic;
+
+    // Simulate AI thinking time
+    setTimeout(() => {
+      const parts = [
+        {
+          time: "0–8 sec",
+          part: 1,
+          scene: `Ek establishing shot. ${subject} ka mahol dikhayi deta hai. Halka sa dhundhla aur cinematic lighting.`,
+          vo: `Shuruaat mein sab shaant tha. ${subject} ki duniya mein ek alag hi raaz chhupa hua tha, jo kisi ko nahi pata tha.`
+        },
+        {
+          time: "8–16 sec",
+          part: 2,
+          scene: `Camera zoom in karta hai. ${char} pehli baar screen par dikhta hai. Chehre par gahri soch hai.`,
+          vo: `Tabhi humare saamne aaya ${char}. Wo kuch dhoondh raha tha, ya shayad kisi cheez ka intezaar kar raha tha.`
+        },
+        {
+          time: "16–24 sec",
+          part: 3,
+          scene: `Achanak mausam badalta hai ya scene mein koi movement hoti hai. ${char} chaunk kar idhar udhar dekhta hai.`,
+          vo: `Achanak hawaon ka rukh badla. Ek aisi ahat mehsoos hui jisne ${char} ko hila kar rakh diya.`
+        },
+        {
+          time: "24–32 sec",
+          part: 4,
+          scene: `Action shot. ${char} kisi disha mein tezi se badhta hai ya koi cheez haath mein uthata hai. Background blur hai.`,
+          vo: `Ab rukne ka waqt nahi tha. Usne faisla kiya ki wo is raaz ki gehrai tak jayega, chahe jo ho jaye.`
+        },
+        {
+          time: "32–40 sec",
+          part: 5,
+          scene: `Challenge scene. ${char} ke raaste mein koi rukawat aati hai. Visuals thode dark aur intense ho jate hain.`,
+          vo: `Raasta aasaan nahi tha. Mushkilen badh rahi thi, lekin ${char} ki himmat abhi tooti nahi thi.`
+        },
+        {
+          time: "40–48 sec",
+          part: 6,
+          scene: `Climax ka kareebi shot. Ek chamak ya bada khulasa hota hai. ${char} ki aankhon mein hairani.`,
+          vo: `Aur phir wo pal aaya. Jo usne dekha, wo uski soch se bhi pare tha. Sachhai uske bilkul saamne thi.`
+        },
+        {
+          time: "48–56 sec",
+          part: 7,
+          scene: `Resolution shot. Cheezein shaant ho rahi hain. ${char} ab sukoon mein ya samajhdaar dikh raha hai.`,
+          vo: `Sab kuch saaf ho chuka tha. Us andheri raat ne ${char} ko ek nayi seekh di thi.`
+        },
+        {
+          time: "56–64 sec",
+          part: 8,
+          scene: `Ending shot. Camera peeche hat-ta hai (Pull back). Screen fade to black hoti hai.`,
+          vo: `Kahaani yahin khatam nahi hoti, balki ye to bas ek nayi shuruaat thi. Agle safar ke liye...`
+        }
+      ];
+
+      setGeneratedScript(parts);
+      setLoading(false);
+    }, 1000);
+  };
+
+  const copyPart = (text, index) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const copyAll = () => {
+    const fullText = generatedScript.map(item => 
+      `PART ${item.part} (${item.time})\nScene: ${item.scene}\nHindi Voice-Over: "${item.vo}"\n`
+    ).join("\n---\n");
+    navigator.clipboard.writeText(fullText);
+    alert("Poori script copy ho gayi!");
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-gray-100 p-4 font-sans flex flex-col items-center">
+      
+      {/* Header */}
+      <div className="w-full max-w-3xl mb-8 text-center pt-6">
+        <h1 className="text-3xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
+          8-Part Video Script Maker
+        </h1>
+        <p className="text-gray-400 text-sm">
+          Apna topic daalein aur 60-second ki detailed story paayein
+        </p>
+      </div>
+
+      {/* Input Section */}
+      <div className="w-full max-w-3xl bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-700 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label className="block text-xs font-medium text-gray-400 mb-1 uppercase">Video ka Topic</label>
+            <input
+              type="text"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Ex: Ek purani haveli ka raaz..."
+              className="w-full bg-gray-900 border border-gray-600 rounded-lg p-3 text-white focus:border-green-500 outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-400 mb-1 uppercase">Character ka Naam (Optional)</label>
+            <input
+              type="text"
+              value={characterName}
+              onChange={(e) => setCharacterName(e.target.value)}
+              placeholder="Ex: Raju, Kabootar, Alien..."
+              className="w-full bg-gray-900 border border-gray-600 rounded-lg p-3 text-white focus:border-green-500 outline-none"
+            />
+          </div>
+        </div>
+
+        <button
+          onClick={generateScript}
+          disabled={!topic || loading}
+          className={`w-full py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
+            !topic 
+              ? 'bg-gray-700 text-gray-500' 
+              : 'bg-green-600 hover:bg-green-500 text-white shadow-lg shadow-green-900/50'
+          }`}
+        >
+          {loading ? "Likh raha hoon..." : <><Film size={20} /> Script Taiyaar Karein</>}
+        </button>
+      </div>
+
+      {/* Output Section */}
+      {generatedScript.length > 0 && (
+        <div className="w-full max-w-3xl animate-in slide-in-from-bottom-4 duration-700">
+          
+          <div className="flex justify-between items-center mb-4 px-2">
+            <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+              <FileText size={20} className="text-blue-400"/> Aapki Script
+            </h2>
+            <button 
+              onClick={copyAll}
+              className="text-sm bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg text-white font-medium transition"
+            >
+              Copy All Parts
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {generatedScript.map((item, index) => (
+              <div key={index} className="bg-gray-800 border border-gray-700 rounded-xl p-5 hover:border-gray-500 transition-colors relative group">
+                
+                {/* Header of Card */}
+                <div className="flex justify-between items-start mb-3 border-b border-gray-700 pb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="bg-blue-900/50 text-blue-300 text-xs font-bold px-2 py-1 rounded">
+                      PART {item.part}
+                    </span>
+                    <span className="flex items-center gap-1 text-gray-400 text-xs font-mono">
+                      <Clock size={12} /> {item.time}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => copyPart(`Scene: ${item.scene}\nVoice Over: "${item.vo}"`, index)}
+                    className="text-gray-400 hover:text-white transition"
+                    title="Copy this part"
+                  >
+                    {copiedIndex === index ? <Check size={18} className="text-green-400"/> : <Copy size={18} />}
+                  </button>
+                </div>
+
+                {/* Content */}
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div className="md:col-span-1">
+                    <p className="text-xs text-purple-400 uppercase font-bold mb-1">Scene / Visual</p>
+                    <p className="text-sm text-gray-300 leading-snug">{item.scene}</p>
+                  </div>
+                  <div className="md:col-span-2 bg-gray-900/50 p-3 rounded-lg border border-gray-700/50">
+                    <p className="text-xs text-yellow-500 uppercase font-bold mb-1">Hindi Voice-Over</p>
+                    <p className="text-base text-white font-medium italic">"{item.vo}"</p>
+                  </div>
+                </div>
+
+              </div>
+            ))}
+          </div>
+
+          <div className="h-20"></div> {/* Bottom spacer */}
+        </div>
+      )}
+    </div>
+  );
+}
+
